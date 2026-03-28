@@ -6,11 +6,18 @@ is insulated from LiteLLM's API surface.
 """
 from __future__ import annotations
 
+import os
 from typing import Any
 
 import litellm
 
 from app.config import settings
+
+# Forward API keys from settings into the environment so LiteLLM can find them
+if settings.openai_api_key:
+    os.environ["OPENAI_API_KEY"] = settings.openai_api_key
+if settings.anthropic_api_key:
+    os.environ["ANTHROPIC_API_KEY"] = settings.anthropic_api_key
 
 # Suppress LiteLLM's verbose success logging
 litellm.success_callback = []
