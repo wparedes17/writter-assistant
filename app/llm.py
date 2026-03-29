@@ -33,6 +33,8 @@ def _build_messages(system: str, user: str) -> list[dict[str, str]]:
 
 def chat(system: str, user: str, **kwargs: Any) -> str:
     """Synchronous LiteLLM completion. Returns the assistant message text."""
+    if settings.llm_max_tokens is not None:
+        kwargs.setdefault("max_tokens", settings.llm_max_tokens)
     response = litellm.completion(
         model=settings.llm_model,
         messages=_build_messages(system, user),
@@ -44,6 +46,8 @@ def chat(system: str, user: str, **kwargs: Any) -> str:
 
 async def async_chat(system: str, user: str, **kwargs: Any) -> str:
     """Async LiteLLM completion. Returns the assistant message text."""
+    if settings.llm_max_tokens is not None:
+        kwargs.setdefault("max_tokens", settings.llm_max_tokens)
     response = await litellm.acompletion(
         model=settings.llm_model,
         messages=_build_messages(system, user),
