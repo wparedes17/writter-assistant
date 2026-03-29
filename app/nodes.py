@@ -47,13 +47,7 @@ def _try_parse_json(text: str) -> dict | list | None:
 # ─── Node 1 – Texto (draft generation) ──────────────────────────────────────
 
 async def texto_node(state: EditorialState) -> dict:
-    """
-    Generate an initial structured Markdown draft from the seed text/idea.
-
-    Attempts to use agent-patterns' ReflectionAgent (generate → critique →
-    refine) for a higher-quality first draft.  Falls back to a single
-    LiteLLM call if the library is not available or fails.
-    """
+    """Generate an initial structured Markdown draft from the seed text/idea."""
     seed = state["seed_text"]
 
     draft = await _reflection_generate(seed)
@@ -67,54 +61,8 @@ async def texto_node(state: EditorialState) -> dict:
 
 
 async def _reflection_generate(seed_text: str) -> str:
-    """
-    Implements the Reflection pattern (generate → critique → refine).
-
-    First tries agent-patterns' ReflectionAgent; if unavailable falls back
-    to an inline two-cycle reflection using LiteLLM.
-    """
-    try:
-        return await _reflection_via_agent_patterns(seed_text)
-    except Exception as exc:
-        logger.warning(
-            "agent-patterns ReflectionAgent unavailable (%s). "
-            "Falling back to inline reflection.",
-            exc,
-        )
-        return await _reflection_inline(seed_text)
-
-
-async def _reflection_via_agent_patterns(seed_text: str) -> str:
-    """Use agent-patterns ReflectionAgent (synchronous – run in thread pool)."""
-    import asyncio
-    from functools import partial
-
-    # agent-patterns uses sync API; we run it in the default thread pool
-    # so we do not block the event loop.
-    from agent_patterns.patterns.reflection_agent import ReflectionAgent  # type: ignore
-
-    agent = ReflectionAgent(
-        llm_configs={
-            "default": {
-                "model": settings.llm_model,
-                "temperature": settings.llm_temperature,
-            }
-        },
-        max_reflection_cycles=2,
-    )
-
-    prompt = (
-        "You are an expert writer and content strategist.\n\n"
-        "Generate a complete, well-structured Markdown document from the "
-        "following seed notes or idea.  The document should have a clear "
-        "title, logical sections with ## headings, and be ready for editorial "
-        "review.\n\n"
-        f"SEED:\n{seed_text}"
-    )
-
-    loop = asyncio.get_event_loop()
-    draft: str = await loop.run_in_executor(None, partial(agent.run, prompt))
-    return draft
+    """Implements the Reflection pattern (generate → critique → refine)."""
+    return await _reflection_inline(seed_text)
 
 
 async def _reflection_inline(seed_text: str) -> str:
